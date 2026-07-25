@@ -33,7 +33,10 @@ Dice-Roller/
 ├── script.js # JavaScript logic
 │
 └── images/ # Dice images
-
+├── dice1.png
+├── dice2.png
+├── dice3.png
+└── ...
 
 
 ## 📚 What I Practiced
