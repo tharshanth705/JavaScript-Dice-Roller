@@ -26,18 +26,19 @@ https://tharshanth705.github.io/JavaScript-Dice-Roller/
 - JavaScript (ES6)
 
 ## 📂 Project Structure
+
+```text
 Dice-Roller/
 │
-├── index.html # Main HTML file
-├── style.css # Styling file
-├── script.js # JavaScript logic
+├── index.html
+├── style.css
+├── script.js
 │
-└── images/ # Dice images
-├── dice1.png
-├── dice2.png
-├── dice3.png
-└── ...
-
+└── images/
+    ├── dice1.png
+    ├── dice2.png
+    └── dice3.png
+```
 
 ## 📚 What I Practiced
 
