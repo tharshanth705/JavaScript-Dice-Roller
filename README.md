@@ -6,6 +6,10 @@ This project was created as a practice exercise to improve my understanding of J
 
 I plan to continue improving this project by adding more features and enhancing the user experience in the future.
 
+## 🌐 Live Demo
+Try the project here:
+https://tharshanth705.github.io/JavaScript-Dice-Roller/
+
 ## 🚀 Current Features
 
 - 🎲 Roll multiple dice
