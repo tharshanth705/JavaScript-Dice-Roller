@@ -1,4 +1,5 @@
 
+let history = [];
 
 function rollDice() {
     const DiceInput = document.getElementById("DiceInput").value;
@@ -10,6 +11,7 @@ function rollDice() {
 
     const values = [];
     const images = [];
+
 
     for (let i = 0; i < DiceInput; i++) {
         const value = Math.floor(Math.random() * 6) + 1;
@@ -23,8 +25,26 @@ function rollDice() {
         DiceImage.innerHTML = images.join(" ");
     }, 1500)
 
-
-   
-
+    history.push(values)
 
 }
+
+    function showHistory(){
+
+        const DiceHistory =  document.getElementById("DiceHistory");
+        DiceHistory.innerHTML = "History <br>";
+
+        history.forEach((roll, index)  => {
+
+            DiceHistory.innerHTML +=
+
+            `
+            <div class="historyItem">
+            Roll ${index+1}: ${roll.join(" - ")}
+            </div>
+            `;
+        });
+        
+
+
+    }

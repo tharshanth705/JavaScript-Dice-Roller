@@ -16,7 +16,7 @@ body {
     font-size: 25px;
     padding: 10px 0px;
 }
-#button{
+.button{
    /* display: block; */
     margin: 10px auto;
     font-size: 25px;
@@ -29,7 +29,7 @@ body {
     cursor: pointer;
 
 }
-#button:hover{
+.button:hover{
   background-color:rgb(13, 109, 1) ;
 }
 
@@ -56,4 +56,25 @@ body {
     width: 120px;   
     height: 120px;  
     object-fit: contain; /* Prevents the image from stretching/distorting */
+}
+
+#history{
+    margin: 20px;
+    padding:10px;
+    border: solid 2px black;
+    align-items: center;
+    text-align: center;
+}
+#DiceHistory{
+    text-align: center;
+    margin-top: 20px;
+    font-weight: bold;
+}
+.historyItem {
+    width: 250px;
+    margin: 10px auto;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #eee;
+    text-align: center;
 }
