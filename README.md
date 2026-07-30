@@ -6,6 +6,9 @@ This project was created as a practice exercise to improve my understanding of J
 
 I plan to continue improving this project by adding more features and enhancing the user experience in the future.
 
+## 📸 Preview
+![description](Screenshot.jpg)
+
 ## 🌐 Live Demo
 Try the project here:
 https://tharshanth705.github.io/JavaScript-Dice-Roller/
@@ -16,6 +19,8 @@ https://tharshanth705.github.io/JavaScript-Dice-Roller/
 - 🔢 Select the number of dice to roll
 - 🎯 Generate random dice values (1-6)
 - 🖼️ Display matching dice images
+- ⏳ Rolling animation effect
+- 📜 View dice roll history
 - 📱 Responsive layout using CSS Flexbox
 - 🖱️ Interactive user input and button events
 
@@ -32,12 +37,15 @@ Dice-Roller/
 │
 ├── index.html
 ├── style.css
-├── script.js
+├── index.js
 │
-└── images/
-    ├── dice1.png
-    ├── dice2.png
-    └── dice3.png
+└── Dice_Images/
+    ├── dice1.svg
+    ├── dice2.svg
+    ├── dice3.svg
+    ├── dice4.svg
+    ├── dice5.svg
+    └── dice6.svg
 ```
 
 ## 📚 What I Practiced
@@ -52,15 +60,14 @@ Through this project, I practiced:
 - Event handling
 - CSS Flexbox
 - Responsive design
+- Array methods (`forEach`, `join`)
+- Template literals
+- Dynamic HTML generation
 
 ## 🔮 Future Improvements
 
 Planned upgrades:
-
-- Add dice rolling animation 🎲
-- Add different types of dice (D4, D8, D10, D12, D20)
 - Add sound effects
-- Add roll history
 - Improve UI design
 - Add dark/light mode
 - Add more customization options
