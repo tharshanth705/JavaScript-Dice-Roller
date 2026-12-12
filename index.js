@@ -5,7 +5,6 @@ const MAX_MODIFIER = 50;
 const ROLL_DURATION_MS = 850;
 const ROLL_FRAME_MS = 85;
 const MAX_HISTORY_ITEMS = 100;
-const THEME_STORAGE_KEY = "dice-roller-theme";
 const HISTORY_STORAGE_KEY = "dice-roller-history";
 const SOUND_STORAGE_KEY = "dice-roller-sound";
 
@@ -52,9 +51,6 @@ const diceHistory = document.getElementById("DiceHistory");
 const sessionStats = document.getElementById("sessionStats");
 const copyHistoryButton = document.getElementById("copyHistoryButton");
 const clearHistoryButton = document.getElementById("clearHistoryButton");
-const themeToggle = document.getElementById("themeToggle");
-const themeIcon = document.getElementById("themeIcon");
-const themeLabel = document.getElementById("themeLabel");
 const soundToggle = document.getElementById("soundToggle");
 const soundIcon = document.getElementById("soundIcon");
 const soundLabel = document.getElementById("soundLabel");
@@ -170,31 +166,6 @@ function saveHistory() {
     }
 }
 
-function getInitialTheme() {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "light" || saved === "dark") {
-        return saved;
-    }
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-}
-
-function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    const isDark = theme === "dark";
-    themeIcon.textContent = isDark ? "☀️" : "🌙";
-    themeLabel.textContent = isDark ? "Light" : "Dark";
-    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-}
-
-function toggleTheme() {
-    const current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    const next = current === "dark" ? "light" : "dark";
-    applyTheme(next);
-    localStorage.setItem(THEME_STORAGE_KEY, next);
-}
-
 function syncPresetChips(value) {
     const chips = dicePresets.querySelectorAll(".chip");
     chips.forEach((chip) => {
@@ -240,24 +211,25 @@ function formatNotation(count, sides, modifier) {
     return modifier > 0 ? `${base} + ${modifier}` : `${base} - ${Math.abs(modifier)}`;
 }
 
-function createD6PipsGroup(value) {
+function createD6PipsGroup(value, isCritical = false) {
     const svgNS = "http://www.w3.org/2000/svg";
     const group = document.createElementNS(svgNS, "g");
     group.setAttribute("class", "d6-pips");
 
+    const pipColor = isCritical ? "var(--crimson)" : "var(--die-pip)";
     const coords = D6_PIPS[value] || D6_PIPS[1];
     coords.forEach(([cx, cy]) => {
         const circle = document.createElementNS(svgNS, "circle");
         circle.setAttribute("cx", String(cx));
         circle.setAttribute("cy", String(cy));
         circle.setAttribute("r", "8.2");
-        circle.setAttribute("fill", "#ffffff");
+        circle.setAttribute("fill", pipColor);
         group.appendChild(circle);
     });
     return group;
 }
 
-function createD6Element(value) {
+function createD6Element(value, isCritical = false) {
     const wrapper = document.createElement("div");
     wrapper.className = "d6-die";
 
@@ -272,16 +244,27 @@ function createD6Element(value) {
     rect.setAttribute("width", "88");
     rect.setAttribute("height", "88");
     rect.setAttribute("rx", "18");
-    rect.setAttribute("fill", "#111827");
-    rect.setAttribute("stroke", "#6366f1");
-    rect.setAttribute("stroke-width", "5");
+    rect.setAttribute("fill", "var(--die-ivory)");
+    rect.setAttribute("stroke", isCritical ? "var(--crimson)" : "var(--die-ivory-edge)");
+    rect.setAttribute("stroke-width", "3.5");
 
-    svg.append(rect, createD6PipsGroup(value));
+    const bevel = document.createElementNS(svgNS, "rect");
+    bevel.setAttribute("x", "11");
+    bevel.setAttribute("y", "11");
+    bevel.setAttribute("width", "78");
+    bevel.setAttribute("height", "78");
+    bevel.setAttribute("rx", "14");
+    bevel.setAttribute("fill", "none");
+    bevel.setAttribute("stroke", "var(--die-ivory-edge)");
+    bevel.setAttribute("stroke-opacity", "0.55");
+    bevel.setAttribute("stroke-width", "1.5");
+
+    svg.append(rect, bevel, createD6PipsGroup(value, isCritical));
     wrapper.appendChild(svg);
     return wrapper;
 }
 
-function createPolyDieElement(value, sides) {
+function createPolyDieElement(value, sides, isCritical = false) {
     const wrapper = document.createElement("div");
     wrapper.className = "poly-die";
 
@@ -292,8 +275,8 @@ function createPolyDieElement(value, sides) {
 
     const path = document.createElementNS(svgNS, "path");
     path.setAttribute("d", POLY_SHAPES[sides] || POLY_SHAPES[20]);
-    path.setAttribute("fill", "#111827");
-    path.setAttribute("stroke", "#6366f1");
+    path.setAttribute("fill", "var(--die-ivory)");
+    path.setAttribute("stroke", isCritical ? "var(--crimson)" : "var(--brass)");
     path.setAttribute("stroke-width", "5");
     path.setAttribute("stroke-linejoin", "round");
     svg.appendChild(path);
@@ -315,7 +298,7 @@ function updateDieVisual(card, value, sides) {
         const svg = card.querySelector(".d6-die svg");
         if (svg) {
             const oldPips = svg.querySelector(".d6-pips");
-            const nextPips = createD6PipsGroup(value);
+            const nextPips = createD6PipsGroup(value, false);
             if (oldPips) {
                 svg.replaceChild(nextPips, oldPips);
             } else {
@@ -336,9 +319,10 @@ function createDieCard(die, index, stateClass) {
     card.dataset.index = String(index);
     card.disabled = isRolling;
     card.setAttribute("aria-pressed", String(die.locked));
+    const isCritical = stateClass !== "is-rolling" && die.value === die.sides;
     card.setAttribute(
         "aria-label",
-        `d${die.sides} showing ${die.value}, ${die.locked ? "locked" : "unlocked"}. Click to toggle lock`
+        `d${die.sides} showing ${die.value}${isCritical ? " (critical max)" : ""}, ${die.locked ? "locked" : "unlocked"}. Click to toggle lock`
     );
 
     const classes = ["die-card"];
@@ -347,6 +331,9 @@ function createDieCard(die, index, stateClass) {
     } else if (stateClass) {
         classes.push(stateClass);
     }
+    if (isCritical) {
+        classes.push("is-critical");
+    }
     card.className = classes.join(" ");
 
     if (!die.locked && stateClass === "is-settled") {
@@ -354,9 +341,9 @@ function createDieCard(die, index, stateClass) {
     }
 
     if (die.sides === 6) {
-        card.appendChild(createD6Element(die.value));
+        card.appendChild(createD6Element(die.value, isCritical));
     } else {
-        card.appendChild(createPolyDieElement(die.value, die.sides));
+        card.appendChild(createPolyDieElement(die.value, die.sides, isCritical));
     }
 
     if (die.locked) {
@@ -382,9 +369,9 @@ function updateUnlockButton() {
     unlockAllButton.hidden = !hasLocked;
 }
 
-function createStatPill(label, value, highlight = false) {
+function createStatPill(label, value, tone = "") {
     const pill = document.createElement("div");
-    pill.className = highlight ? "stat-pill is-highlight" : "stat-pill";
+    pill.className = tone ? `stat-pill is-${tone}` : "stat-pill";
 
     const labelEl = document.createElement("span");
     labelEl.className = "stat-label";
@@ -411,11 +398,11 @@ function renderRollSummary(values, sides = selectedSides, modifier = 0) {
     const min = Math.min(...values);
     const max = Math.max(...values);
     const allMatch = values.length >= 2 && values.every((val) => val === values[0]);
-    const hasNat20 = sides === 20 && values.includes(20);
+    const hasMaxRoll = values.some((val) => val === sides);
     const hasNat1 = sides === 20 && values.includes(1);
 
     const fragment = document.createDocumentFragment();
-    fragment.appendChild(createStatPill("Total", total, true));
+    fragment.appendChild(createStatPill("Total", total, "highlight"));
     if (modifier !== 0) {
         fragment.appendChild(createStatPill("Dice Sum", diceSum));
         fragment.appendChild(
@@ -425,10 +412,12 @@ function renderRollSummary(values, sides = selectedSides, modifier = 0) {
     fragment.appendChild(createStatPill("Average", avg));
     fragment.appendChild(createStatPill("Low / High", `${min} / ${max}`));
 
-    if (allMatch) {
-        fragment.appendChild(createStatPill("Bonus", `All ${values[0]}s!`, true));
-    } else if (hasNat20) {
-        fragment.appendChild(createStatPill("Critical", "Nat 20!", true));
+    if (hasMaxRoll) {
+        fragment.appendChild(
+            createStatPill("Critical", sides === 20 ? "Nat 20!" : `Max ${sides}!`, "critical")
+        );
+    } else if (allMatch) {
+        fragment.appendChild(createStatPill("Bonus", `All ${values[0]}s!`, "highlight"));
     } else if (hasNat1) {
         fragment.appendChild(createStatPill("Fumble", "Nat 1"));
     }
@@ -658,14 +647,12 @@ function clearHistory() {
     renderHistory();
 }
 
-applyTheme(getInitialTheme());
 applySoundUI();
 syncPresetChips(Number(diceInput.value));
 syncDieTypeChips(selectedSides);
 renderHistory();
 updateUnlockButton();
 
-themeToggle.addEventListener("click", toggleTheme);
 soundToggle.addEventListener("click", toggleSound);
 
 decreaseDiceBtn.addEventListener("click", () => {

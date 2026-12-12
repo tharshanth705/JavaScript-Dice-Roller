@@ -19,7 +19,7 @@ https://tharshanth705.github.io/JavaScript-Dice-Roller/
 - ✨ **In-Place Rolling Animation**: Animated dice tumble with rapid face cycling and staggered landing
 - 📊 **Roll Summary & Stats**: Instant total, dice sum, average, low/high, and special callouts (matching rolls, Nat 20, Nat 1)
 - 📜 **Live Persistent History**: Auto-updating roll history saved in `localStorage` with session averages, Copy, and Clear actions
-- 🌗 **Light & Dark Theme**: Theme toggle persisted in `localStorage` with automatic system preference detection
+- 🌲 **Tactile Tabletop Felt Theme**: Forest green felt board with brass trim, recessed dice tray, ivory dice, crimson critical highlights, and CSS variables in `:root`
 - 🔊 **Sound Effects**: Synthesized dice rattle, lock, and settle sounds via the Web Audio API with a Mute toggle
 - ⌨️ **Keyboard & Accessibility Support**: Press `Enter` or `Space` to roll, with semantic landmarks and `aria-live` announcements
 
