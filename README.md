@@ -1,35 +1,57 @@
 # 🎲 JavaScript Dice Roller
 
-A customizable Dice Roller web app built with **HTML, CSS, and JavaScript**.
+A tactile tabletop dice roller web app built with vanilla **HTML5, CSS3, and ES6+ JavaScript** — zero frameworks, zero build steps, and instant browser play.
 
-This project originally began as a practice exercise while learning JavaScript fundamentals, DOM manipulation, and basic Flexbox layouts. After some time, I revisited the project and used **Antigravity** to practice and upgrade the UI, accessibility, state management, and interactive features step by step.
+> **Quick Links:** [Live Demo](#live-demo) · [Features](#features) · [Visual Evolution](#visual-evolution) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Launch App ↗](https://tharshanth705.github.io/JavaScript-Dice-Roller/) · [GitHub Profile ↗](https://github.com/tharshanth705)
 
-## 📸 Preview
-![Dice Roller Preview](Screenshot.jpg)
+---
 
-## 🌐 Live Demo
-Try the project here:
-https://tharshanth705.github.io/JavaScript-Dice-Roller/
+## Overview
 
-## 🚀 Features
+**JavaScript Dice Roller** originally started as a practice project while learning JavaScript fundamentals, DOM manipulation, and CSS Flexbox. After some time, I revisited the repository and used **Antigravity** to practice modern UI craft, CSS custom-property theming, accessibility, persistent client-side state, and interactive Web Audio feedback—transforming it into a **Tactile Tabletop Felt** board-game experience.
 
-- 🎲 **Multiple Dice & Quick Presets**: Roll 1–20 dice using the numeric input, `-` / `+` stepper buttons, or quick-count chips
-- 🔷 **Polyhedral Tabletop Dice & Modifiers**: Support for `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` with optional `-50` to `+50` modifiers
-- 🔒 **Hold / Lock Dice**: Click any rolled die to lock its value between rolls (or unlock all with one click)
-- ✨ **In-Place Rolling Animation**: Animated dice tumble with rapid face cycling and staggered landing
-- 📊 **Roll Summary & Stats**: Instant total, dice sum, average, low/high, and special callouts (matching rolls, Nat 20, Nat 1)
-- 📜 **Live Persistent History**: Auto-updating roll history saved in `localStorage` with session averages, Copy, and Clear actions
-- 🌲 **Tactile Tabletop Felt Theme**: Forest green felt board with brass trim, recessed dice tray, ivory dice, crimson critical highlights, and CSS variables in `:root`
-- 🔊 **Sound Effects**: Synthesized dice rattle, lock, and settle sounds via the Web Audio API with a Mute toggle
-- ⌨️ **Keyboard & Accessibility Support**: Press `Enter` or `Space` to roll, with semantic landmarks and `aria-live` announcements
+---
 
-## 🛠️ Technologies Used
+## Live Demo
 
-- HTML5
-- CSS3 (Custom Properties, Grid, Flexbox, Keyframe Animations)
-- Vanilla JavaScript (ES6+, Web Audio API, `localStorage`)
+Try the live application in your browser:
 
-## 📂 Project Structure
+👉 **[https://tharshanth705.github.io/JavaScript-Dice-Roller/](https://tharshanth705.github.io/JavaScript-Dice-Roller/)**
+
+---
+
+## Visual Evolution
+
+| Version 01 (Initial Release) | Current Version (Tactile Tabletop Felt Redesign) |
+| :---: | :---: |
+| ![Version 01 (Initial Release)](Screenshot.jpg) | ![Current Version (Tactile Tabletop Felt Redesign)](assets/preview-current.png) |
+| Basic single-column layout with static `d6` rolling and manual history display. | Deep forest green felt board (`#143627`), recessed `#0E261B` dice tray with warm brass border (`#C8A96A`), ivory dice (`#F8F5EE`) with charcoal pips (`#1C1C1C`) & crimson max-roll highlights (`#B91C1C`), polyhedral dice (`d4`–`d100`), die locking, and live persistent history. |
+
+---
+
+## Features
+
+- **Tactile Tabletop Felt UI**: Forest green felt surface with subtle radial vignette, brass-trimmed controls, recessed dice tray, crisp monospace numerals, and all theme colors maintained via CSS variables in `:root`.
+- **Polyhedral & Classic Dice**: Supports `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` rendered as crisp inline SVGs, plus optional roll modifiers from `-50` to `+50`.
+- **Flexible Dice Count Controls**: Roll `1`–`20` dice using the numeric input, `−` / `+` stepper buttons, or quick-count preset chips (`1`, `2`, `3`, `5`, `6`).
+- **Hold / Lock Dice**: Click any rolled die to lock its value across subsequent rolls, or clear all locks with **Unlock All**.
+- **In-Place Rolling Animation**: Tumble-and-settle animation with staggered landing and `prefers-reduced-motion` support.
+- **Roll Summary & Callouts**: Instant breakdown of **Total**, **Dice Sum**, **Modifier**, **Average**, **Low / High**, plus crimson critical highlights on max rolls (`Nat 20!`, `Max`) and matching-dice bonuses.
+- **Live Persistent Roll History**: Automatically logs every roll to `localStorage` with timestamps, session roll averages, one-click **Copy**, and **Clear**.
+- **Synthesized Web Audio SFX**: Subtle tick, lock, and settle chimes generated via the Web Audio API with a persistent **Sound / Muted** toggle.
+- **Keyboard & Accessibility Friendly**: Press `Space` or `Enter` to roll, with semantic HTML landmarks, `aria-pressed` die states, and `aria-live="polite"` result announcements.
+
+---
+
+## Tech Stack
+
+- **HTML5**: Semantic landmarks (`<header>`, `<main>`, `<section>`), accessible form controls, and ARIA live regions
+- **CSS3**: `:root` CSS variables, CSS Grid & Flexbox, tabular monospace typography, 3D button press depth, and keyframe animations
+- **Vanilla JavaScript (ES6+)**: Inline SVG rendering, `localStorage` persistence, Clipboard API, and Web Audio API sound synthesis
+
+---
+
+## Project Structure
 
 ```text
 JavaScript-Dice-Roller/
@@ -38,6 +60,10 @@ JavaScript-Dice-Roller/
 ├── styles.css
 ├── index.js
 ├── README.md
+├── Screenshot.jpg
+│
+├── assets/
+│   └── preview-current.png
 │
 └── Dice_Images/
     ├── dice-1.svg
@@ -48,18 +74,18 @@ JavaScript-Dice-Roller/
     └── dice-6.svg
 ```
 
-## ▶️ How to Run
+---
+
+## Getting Started
 
 1. Clone this repository:
    ```bash
    git clone https://github.com/tharshanth705/JavaScript-Dice-Roller.git
    ```
-2. Open `index.html` in your browser.
+2. Open `index.html` directly in your browser (no build step or dependencies required).
 
-No build step or installation required.
+---
 
-## 👨‍💻 Author
+## Author
 
-**Tharshanth**
-
-GitHub: https://github.com/tharshanth705
+**Tharshanth** — [GitHub (@tharshanth705)](https://github.com/tharshanth705)
