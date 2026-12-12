@@ -24,7 +24,7 @@ Try the live application in your browser:
 
 | Version 01 (Initial Release) | Current Version (Tactile Tabletop Felt Redesign) |
 | :---: | :---: |
-| ![Version 01 (Initial Release)](Screenshot.jpg) | ![Current Version (Tactile Tabletop Felt Redesign)](assets/preview-current.png) |
+| ![Version 01 (Initial Release)](assets/Screenshot.jpg) | ![Current Version (Tactile Tabletop Felt Redesign)](assets/preview-current.png) |
 | Basic single-column layout with static `d6` rolling and manual history display. | Deep forest green felt board (`#143627`), recessed `#0E261B` dice tray with warm brass border (`#C8A96A`), ivory dice (`#F8F5EE`) with charcoal pips (`#1C1C1C`) & crimson max-roll highlights (`#B91C1C`), polyhedral dice (`d4`–`d100`), die locking, and live persistent history. |
 
 ---
@@ -60,9 +60,9 @@ JavaScript-Dice-Roller/
 ├── styles.css
 ├── index.js
 ├── README.md
-├── Screenshot.jpg
 │
 ├── assets/
+│   ├── Screenshot.jpg
 │   └── preview-current.png
 │
 └── Dice_Images/
