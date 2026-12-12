@@ -37,7 +37,12 @@
                         </div>
 
                         <div class="control-group">
-                            <span class="control-label">Quick Select</span>
+                            <label for="modifierInput">Modifier</label>
+                            <input type="number" id="modifierInput" class="modifier-input" value="0" min="-50" max="50" step="1">
+                        </div>
+
+                        <div class="control-group">
+                            <span class="control-label">Quick Count</span>
                             <div class="presets" id="dicePresets" role="group" aria-label="Quick dice count">
                                 <button type="button" class="chip is-active" data-count="1">1</button>
                                 <button type="button" class="chip" data-count="2">2</button>
@@ -48,11 +53,27 @@
                         </div>
                     </div>
 
+                    <div class="control-group">
+                        <span class="control-label">Die Type</span>
+                        <div class="presets" id="dieTypeGroup" role="group" aria-label="Select die type">
+                            <button type="button" class="chip" data-sides="4">d4</button>
+                            <button type="button" class="chip is-active" data-sides="6">d6</button>
+                            <button type="button" class="chip" data-sides="8">d8</button>
+                            <button type="button" class="chip" data-sides="10">d10</button>
+                            <button type="button" class="chip" data-sides="12">d12</button>
+                            <button type="button" class="chip" data-sides="20">d20</button>
+                            <button type="button" class="chip" data-sides="100">d100</button>
+                        </div>
+                    </div>
+
                     <div class="roll-actions">
                         <button type="submit" id="rollButton" class="button primary-button">
                             Roll Dice
                         </button>
-                        <p class="shortcut-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to roll</p>
+                        <button type="button" id="unlockAllButton" class="button secondary-button" hidden>
+                            Unlock All
+                        </button>
+                        <p class="shortcut-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to roll · Click a die to lock</p>
                     </div>
                 </form>
 

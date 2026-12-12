@@ -1,22 +1,38 @@
 const MIN_DICE = 1;
 const MAX_DICE = 20;
+const MIN_MODIFIER = -50;
+const MAX_MODIFIER = 50;
 const ROLL_DURATION_MS = 850;
 const ROLL_FRAME_MS = 85;
 const MAX_HISTORY_ITEMS = 100;
 const THEME_STORAGE_KEY = "dice-roller-theme";
 const HISTORY_STORAGE_KEY = "dice-roller-history";
 
+const POLY_SHAPES = {
+    4: "M50 8 L92 84 L8 84 Z",
+    8: "M50 6 L92 50 L50 94 L8 50 Z",
+    10: "M50 6 L90 38 L74 90 L26 90 L10 38 Z",
+    12: "M50 6 L88 26 L92 68 L50 94 L8 68 L12 26 Z",
+    20: "M50 6 L90 28 L90 72 L50 94 L10 72 L10 28 Z",
+    100: "M50 8 A42 42 0 1 1 49.99 8 Z"
+};
+
 let history = loadHistory();
+let selectedSides = 6;
+let currentDice = [];
 let isRolling = false;
 let rollTimerId = null;
 let rollIntervalId = null;
 
 const rollForm = document.getElementById("rollForm");
 const diceInput = document.getElementById("DiceInput");
+const modifierInput = document.getElementById("modifierInput");
 const decreaseDiceBtn = document.getElementById("decreaseDice");
 const increaseDiceBtn = document.getElementById("increaseDice");
 const dicePresets = document.getElementById("dicePresets");
+const dieTypeGroup = document.getElementById("dieTypeGroup");
 const rollButton = document.getElementById("rollButton");
+const unlockAllButton = document.getElementById("unlockAllButton");
 const diceResult = document.getElementById("DiceResult");
 const rollSummary = document.getElementById("rollSummary");
 const diceImage = document.getElementById("DiceImage");
@@ -38,13 +54,21 @@ function loadHistory() {
         if (!Array.isArray(parsed)) {
             return [];
         }
-        return parsed.filter(
-            (entry) =>
-                entry &&
-                Array.isArray(entry.values) &&
-                entry.values.length > 0 &&
-                typeof entry.total === "number"
-        );
+        return parsed
+            .filter(
+                (entry) =>
+                    entry &&
+                    Array.isArray(entry.values) &&
+                    entry.values.length > 0 &&
+                    typeof entry.total === "number"
+            )
+            .map((entry) => ({
+                values: entry.values,
+                sides: typeof entry.sides === "number" ? entry.sides : 6,
+                modifier: typeof entry.modifier === "number" ? entry.modifier : 0,
+                total: entry.total,
+                timestamp: entry.timestamp || ""
+            }));
     } catch {
         return [];
     }
@@ -90,35 +114,141 @@ function syncPresetChips(value) {
     });
 }
 
+function syncDieTypeChips(sides) {
+    const chips = dieTypeGroup.querySelectorAll(".chip");
+    chips.forEach((chip) => {
+        chip.classList.toggle("is-active", Number(chip.dataset.sides) === sides);
+    });
+}
+
 function setDiceCount(nextValue) {
     const clamped = Math.min(MAX_DICE, Math.max(MIN_DICE, nextValue));
     diceInput.value = String(clamped);
     syncPresetChips(clamped);
 }
 
-function createDieCard(value, stateClass, staggerIndex = 0) {
-    const card = document.createElement("div");
-    card.className = `die-card ${stateClass}`.trim();
-    if (stateClass === "is-settled") {
-        card.style.animationDelay = `${Math.min(staggerIndex * 35, 210)}ms`;
+function setDieType(sides) {
+    if (isRolling || sides === selectedSides) {
+        return;
     }
-    const img = document.createElement("img");
-    img.src = `Dice_Images/dice-${value}.svg`;
-    img.alt = `Dice-${value}`;
-    card.appendChild(img);
+    selectedSides = sides;
+    syncDieTypeChips(sides);
+    currentDice = [];
+    updateUnlockButton();
+    diceImage.replaceChildren();
+    renderRollSummary(null);
+    diceResult.textContent = `Switched to d${sides}. Ready to roll!`;
+}
+
+function randomFace(sides) {
+    return Math.floor(Math.random() * sides) + 1;
+}
+
+function formatNotation(count, sides, modifier) {
+    const base = `${count}d${sides}`;
+    if (!modifier) {
+        return base;
+    }
+    return modifier > 0 ? `${base} + ${modifier}` : `${base} - ${Math.abs(modifier)}`;
+}
+
+function createPolyDieElement(value, sides) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "poly-die";
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", POLY_SHAPES[sides] || POLY_SHAPES[20]);
+    path.setAttribute("fill", "#111827");
+    path.setAttribute("stroke", "#6366f1");
+    path.setAttribute("stroke-width", "5");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+
+    const valSpan = document.createElement("span");
+    valSpan.className = "poly-die-value";
+    valSpan.textContent = String(value);
+
+    const typeSpan = document.createElement("span");
+    typeSpan.className = "poly-die-type";
+    typeSpan.textContent = `d${sides}`;
+
+    wrapper.append(svg, valSpan, typeSpan);
+    return wrapper;
+}
+
+function updateDieVisual(card, value, sides) {
+    if (sides === 6) {
+        const img = card.querySelector("img");
+        if (img) {
+            img.src = `Dice_Images/dice-${value}.svg`;
+            img.alt = `d6 showing ${value}`;
+        }
+    } else {
+        const valSpan = card.querySelector(".poly-die-value");
+        if (valSpan) {
+            valSpan.textContent = String(value);
+        }
+    }
+}
+
+function createDieCard(die, index, stateClass) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.dataset.index = String(index);
+    card.disabled = isRolling;
+    card.setAttribute("aria-pressed", String(die.locked));
+    card.setAttribute(
+        "aria-label",
+        `d${die.sides} showing ${die.value}, ${die.locked ? "locked" : "unlocked"}. Click to toggle lock`
+    );
+
+    const classes = ["die-card"];
+    if (die.locked) {
+        classes.push("is-locked");
+    } else if (stateClass) {
+        classes.push(stateClass);
+    }
+    card.className = classes.join(" ");
+
+    if (!die.locked && stateClass === "is-settled") {
+        card.style.animationDelay = `${Math.min(index * 35, 210)}ms`;
+    }
+
+    if (die.sides === 6) {
+        const img = document.createElement("img");
+        img.src = `Dice_Images/dice-${die.value}.svg`;
+        img.alt = `d6 showing ${die.value}`;
+        card.appendChild(img);
+    } else {
+        card.appendChild(createPolyDieElement(die.value, die.sides));
+    }
+
+    if (die.locked) {
+        const badge = document.createElement("span");
+        badge.className = "die-lock-badge";
+        badge.textContent = "LOCKED";
+        card.appendChild(badge);
+    }
+
     return card;
 }
 
-function renderDiceTray(values, stateClass) {
+function renderDiceTray(diceList, stateClass) {
     const fragment = document.createDocumentFragment();
-    values.forEach((value, index) => {
-        fragment.appendChild(createDieCard(value, stateClass, index));
+    diceList.forEach((die, index) => {
+        fragment.appendChild(createDieCard(die, index, stateClass));
     });
     diceImage.replaceChildren(fragment);
 }
 
-function randomDieFace() {
-    return Math.floor(Math.random() * 6) + 1;
+function updateUnlockButton() {
+    const hasLocked = currentDice.some((die) => die.locked);
+    unlockAllButton.hidden = !hasLocked;
 }
 
 function createStatPill(label, value, highlight = false) {
@@ -137,25 +267,39 @@ function createStatPill(label, value, highlight = false) {
     return pill;
 }
 
-function renderRollSummary(values) {
+function renderRollSummary(values, sides = selectedSides, modifier = 0) {
     if (!values || values.length === 0) {
         rollSummary.hidden = true;
         rollSummary.replaceChildren();
         return;
     }
 
-    const total = values.reduce((sum, val) => sum + val, 0);
-    const avg = (total / values.length).toFixed(1);
+    const diceSum = values.reduce((sum, val) => sum + val, 0);
+    const total = diceSum + modifier;
+    const avg = (diceSum / values.length).toFixed(1);
     const min = Math.min(...values);
     const max = Math.max(...values);
     const allMatch = values.length >= 2 && values.every((val) => val === values[0]);
+    const hasNat20 = sides === 20 && values.includes(20);
+    const hasNat1 = sides === 20 && values.includes(1);
 
     const fragment = document.createDocumentFragment();
     fragment.appendChild(createStatPill("Total", total, true));
+    if (modifier !== 0) {
+        fragment.appendChild(createStatPill("Dice Sum", diceSum));
+        fragment.appendChild(
+            createStatPill("Modifier", modifier > 0 ? `+${modifier}` : String(modifier))
+        );
+    }
     fragment.appendChild(createStatPill("Average", avg));
     fragment.appendChild(createStatPill("Low / High", `${min} / ${max}`));
+
     if (allMatch) {
         fragment.appendChild(createStatPill("Bonus", `All ${values[0]}s!`, true));
+    } else if (hasNat20) {
+        fragment.appendChild(createStatPill("Critical", "Nat 20!", true));
+    } else if (hasNat1) {
+        fragment.appendChild(createStatPill("Fumble", "Nat 1"));
     }
 
     rollSummary.replaceChildren(fragment);
@@ -212,13 +356,26 @@ function renderHistory() {
 
         const valuesLine = document.createElement("div");
         valuesLine.className = "history-item-values";
-        valuesLine.textContent = `${entry.values.length}d6: ${entry.values.join(" - ")}`;
+        const notation = formatNotation(entry.values.length, entry.sides, entry.modifier);
+        valuesLine.textContent = `${notation}: ${entry.values.join(" - ")}`;
 
         item.append(top, valuesLine);
         fragment.appendChild(item);
     }
 
     diceHistory.replaceChildren(fragment);
+}
+
+function parseModifier() {
+    const raw = modifierInput.value.trim();
+    if (raw === "") {
+        return 0;
+    }
+    const parsed = Number(raw);
+    if (!Number.isInteger(parsed) || parsed < MIN_MODIFIER || parsed > MAX_MODIFIER) {
+        return null;
+    }
+    return parsed;
 }
 
 function rollDice(event) {
@@ -229,26 +386,45 @@ function rollDice(event) {
         return;
     }
 
-    const rawValue = diceInput.value.trim();
-    const count = Number(rawValue);
-
-    if (!rawValue || !Number.isInteger(count) || count < MIN_DICE || count > MAX_DICE) {
-        diceResult.textContent = `Please enter a whole number between ${MIN_DICE} and ${MAX_DICE}.`;
+    const rawCount = diceInput.value.trim();
+    const count = Number(rawCount);
+    if (!rawCount || !Number.isInteger(count) || count < MIN_DICE || count > MAX_DICE) {
+        diceResult.textContent = `Please enter a whole number of dice between ${MIN_DICE} and ${MAX_DICE}.`;
         renderRollSummary(null);
         diceImage.replaceChildren();
         diceInput.focus();
         return;
     }
 
+    const modifier = parseModifier();
+    if (modifier === null) {
+        diceResult.textContent = `Modifier must be a whole number between ${MIN_MODIFIER} and ${MAX_MODIFIER}.`;
+        modifierInput.focus();
+        return;
+    }
+
+    const nextDice = Array.from({ length: count }, (_, index) => {
+        const prev = currentDice[index];
+        if (prev && prev.locked && prev.sides === selectedSides) {
+            return { ...prev };
+        }
+        return { value: randomFace(selectedSides), locked: false, sides: selectedSides };
+    });
+
+    if (nextDice.every((die) => die.locked)) {
+        diceResult.textContent = "All dice are locked. Unlock at least one die to roll again.";
+        return;
+    }
+
     isRolling = true;
     rollButton.disabled = true;
-    diceResult.textContent = "Rolling...";
+    diceResult.textContent = `Rolling ${formatNotation(count, selectedSides, modifier)}...`;
     renderRollSummary(null);
 
-    const previewValues = Array.from({ length: count }, randomDieFace);
-    renderDiceTray(previewValues, "is-rolling");
-
-    const values = Array.from({ length: count }, randomDieFace);
+    const previewDice = nextDice.map((die) =>
+        die.locked ? die : { ...die, value: randomFace(selectedSides) }
+    );
+    renderDiceTray(previewDice, "is-rolling");
 
     if (rollIntervalId !== null) {
         clearInterval(rollIntervalId);
@@ -258,11 +434,11 @@ function rollDice(event) {
     }
 
     rollIntervalId = setInterval(() => {
-        const imgs = diceImage.querySelectorAll("img");
-        imgs.forEach((img) => {
-            const face = randomDieFace();
-            img.src = `Dice_Images/dice-${face}.svg`;
-            img.alt = `Dice-${face}`;
+        const cards = diceImage.querySelectorAll(".die-card");
+        cards.forEach((card, idx) => {
+            if (!nextDice[idx].locked) {
+                updateDieVisual(card, randomFace(selectedSides), selectedSides);
+            }
         });
     }, ROLL_FRAME_MS);
 
@@ -270,13 +446,24 @@ function rollDice(event) {
         clearInterval(rollIntervalId);
         rollIntervalId = null;
 
-        const total = values.reduce((sum, val) => sum + val, 0);
-        diceResult.textContent = `Rolled ${count}d6: ${values.join(" - ")} (Total: ${total})`;
-        renderRollSummary(values);
-        renderDiceTray(values, "is-settled");
+        currentDice = nextDice;
+        const values = currentDice.map((die) => die.value);
+        const total = values.reduce((sum, val) => sum + val, 0) + modifier;
+        const notation = formatNotation(count, selectedSides, modifier);
+
+        isRolling = false;
+        rollButton.disabled = false;
+        rollTimerId = null;
+
+        diceResult.textContent = `Rolled ${notation}: ${values.join(" - ")} (Total: ${total})`;
+        renderRollSummary(values, selectedSides, modifier);
+        renderDiceTray(currentDice, "is-settled");
+        updateUnlockButton();
 
         history.push({
             values,
+            sides: selectedSides,
+            modifier,
             total,
             timestamp: new Date().toISOString()
         });
@@ -285,11 +472,25 @@ function rollDice(event) {
         }
         saveHistory();
         renderHistory();
-
-        isRolling = false;
-        rollButton.disabled = false;
-        rollTimerId = null;
     }, ROLL_DURATION_MS);
+}
+
+function toggleDieLock(index) {
+    if (isRolling || !currentDice[index]) {
+        return;
+    }
+    currentDice[index].locked = !currentDice[index].locked;
+    renderDiceTray(currentDice, "");
+    updateUnlockButton();
+}
+
+function unlockAllDice() {
+    if (isRolling || currentDice.length === 0) {
+        return;
+    }
+    currentDice = currentDice.map((die) => ({ ...die, locked: false }));
+    renderDiceTray(currentDice, "");
+    updateUnlockButton();
 }
 
 async function copyHistory() {
@@ -297,7 +498,8 @@ async function copyHistory() {
         return;
     }
     const lines = history.map((entry, idx) => {
-        return `Roll #${idx + 1} (${entry.values.length}d6): ${entry.values.join(", ")} => Total: ${entry.total}`;
+        const notation = formatNotation(entry.values.length, entry.sides, entry.modifier);
+        return `Roll #${idx + 1} (${notation}): ${entry.values.join(", ")} => Total: ${entry.total}`;
     });
     const text = lines.join("\n");
 
@@ -324,7 +526,9 @@ function clearHistory() {
 
 applyTheme(getInitialTheme());
 syncPresetChips(Number(diceInput.value));
+syncDieTypeChips(selectedSides);
 renderHistory();
+updateUnlockButton();
 
 themeToggle.addEventListener("click", toggleTheme);
 
@@ -351,6 +555,23 @@ dicePresets.addEventListener("click", (event) => {
     setDiceCount(Number(button.dataset.count));
 });
 
+dieTypeGroup.addEventListener("click", (event) => {
+    const button = event.target.closest(".chip");
+    if (!button) {
+        return;
+    }
+    setDieType(Number(button.dataset.sides));
+});
+
+diceImage.addEventListener("click", (event) => {
+    const card = event.target.closest(".die-card");
+    if (!card) {
+        return;
+    }
+    toggleDieLock(Number(card.dataset.index));
+});
+
+unlockAllButton.addEventListener("click", unlockAllDice);
 rollForm.addEventListener("submit", rollDice);
 copyHistoryButton.addEventListener("click", copyHistory);
 clearHistoryButton.addEventListener("click", clearHistory);
