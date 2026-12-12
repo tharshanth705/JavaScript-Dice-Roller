@@ -1,11 +1,13 @@
 const MIN_DICE = 1;
 const MAX_DICE = 20;
-const ROLL_DURATION_MS = 1500;
+const ROLL_DURATION_MS = 850;
+const ROLL_FRAME_MS = 85;
 const THEME_STORAGE_KEY = "dice-roller-theme";
 
 const history = [];
 let isRolling = false;
 let rollTimerId = null;
+let rollIntervalId = null;
 
 const rollForm = document.getElementById("rollForm");
 const diceInput = document.getElementById("DiceInput");
@@ -59,6 +61,31 @@ function setDiceCount(nextValue) {
     syncPresetChips(clamped);
 }
 
+function createDieCard(value, stateClass, staggerIndex = 0) {
+    const card = document.createElement("div");
+    card.className = `die-card ${stateClass}`.trim();
+    if (stateClass === "is-settled") {
+        card.style.animationDelay = `${Math.min(staggerIndex * 35, 210)}ms`;
+    }
+    const img = document.createElement("img");
+    img.src = `Dice_Images/dice-${value}.svg`;
+    img.alt = `Dice-${value}`;
+    card.appendChild(img);
+    return card;
+}
+
+function renderDiceTray(values, stateClass) {
+    const fragment = document.createDocumentFragment();
+    values.forEach((value, index) => {
+        fragment.appendChild(createDieCard(value, stateClass, index));
+    });
+    diceImage.replaceChildren(fragment);
+}
+
+function randomDieFace() {
+    return Math.floor(Math.random() * 6) + 1;
+}
+
 function rollDice(event) {
     if (event) {
         event.preventDefault();
@@ -79,29 +106,35 @@ function rollDice(event) {
 
     isRolling = true;
     rollButton.disabled = true;
-    diceResult.textContent = "Rolling... 🎲🎲🎲";
-    diceImage.replaceChildren();
+    diceResult.textContent = "Rolling...";
 
-    const values = [];
-    for (let i = 0; i < count; i++) {
-        values.push(Math.floor(Math.random() * 6) + 1);
+    const previewValues = Array.from({ length: count }, randomDieFace);
+    renderDiceTray(previewValues, "is-rolling");
+
+    const values = Array.from({ length: count }, randomDieFace);
+
+    if (rollIntervalId !== null) {
+        clearInterval(rollIntervalId);
     }
-
     if (rollTimerId !== null) {
         clearTimeout(rollTimerId);
     }
 
-    rollTimerId = setTimeout(() => {
-        diceResult.textContent = `Dice Value : ${values.join(" - ")}`;
-
-        const fragment = document.createDocumentFragment();
-        values.forEach((value) => {
-            const img = document.createElement("img");
-            img.src = `Dice_Images/dice-${value}.svg`;
-            img.alt = `Dice-${value}`;
-            fragment.appendChild(img);
+    rollIntervalId = setInterval(() => {
+        const imgs = diceImage.querySelectorAll("img");
+        imgs.forEach((img) => {
+            const face = randomDieFace();
+            img.src = `Dice_Images/dice-${face}.svg`;
+            img.alt = `Dice-${face}`;
         });
-        diceImage.replaceChildren(fragment);
+    }, ROLL_FRAME_MS);
+
+    rollTimerId = setTimeout(() => {
+        clearInterval(rollIntervalId);
+        rollIntervalId = null;
+
+        diceResult.textContent = `Dice Value : ${values.join(" - ")}`;
+        renderDiceTray(values, "is-settled");
 
         history.push(values);
         isRolling = false;

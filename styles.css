@@ -327,11 +327,62 @@ select:focus-visible {
 }
 
 .dice-tray img {
-    width: 88px;
-    height: 88px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
+    display: block;
+}
+
+.die-card {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 16px;
+    background: transparent;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.die-card img {
     border-radius: 14px;
     box-shadow: var(--die-shadow);
+}
+
+.die-card.is-rolling {
+    animation: diceTumble 0.28s ease-in-out infinite alternate;
+}
+
+.die-card.is-settled {
+    animation: diceLand 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+}
+
+@keyframes diceTumble {
+    0% {
+        transform: translateY(0) rotate(-10deg) scale(0.96);
+    }
+    50% {
+        transform: translateY(-8px) rotate(8deg) scale(1.04);
+    }
+    100% {
+        transform: translateY(2px) rotate(-6deg) scale(0.98);
+    }
+}
+
+@keyframes diceLand {
+    0% {
+        transform: translateY(-10px) scale(1.08);
+    }
+    100% {
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .die-card.is-rolling,
+    .die-card.is-settled {
+        animation: none;
+    }
 }
 
 .history-header {
