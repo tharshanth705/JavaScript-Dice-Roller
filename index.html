@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -9,27 +9,71 @@
 </head>
 
 <body>
-    <main id="container">
-        <h1>Dice Roller</h1>
-        <form id="rollForm" novalidate>
-            <label for="DiceInput">Number of Dice</label>
-            <input type="number" id="DiceInput" value="1" min="1" max="20">
-            <button type="submit" id="rollButton" class="button">
-                Roll
-            </button>
-        </form>
+    <div class="app-shell">
+        <header class="app-header">
+            <div class="brand">
+                <h1>🎲 Dice Roller</h1>
+                <p class="subtitle">Clean, fast &amp; customizable dice rolling</p>
+            </div>
+            <div class="header-actions">
+                <button type="button" id="themeToggle" class="icon-button" aria-label="Switch to dark mode" title="Toggle theme">
+                    <span id="themeIcon" aria-hidden="true">🌙</span>
+                    <span id="themeLabel">Dark</span>
+                </button>
+            </div>
+        </header>
 
-        <div id="DiceResult" aria-live="polite"></div>
-        <div id="DiceImage"></div>
-    </main>
+        <div class="workspace">
+            <main id="container" class="card roller-card">
+                <form id="rollForm" class="controls" novalidate>
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label for="DiceInput">Number of Dice</label>
+                            <div class="stepper">
+                                <button type="button" id="decreaseDice" class="stepper-btn" aria-label="Decrease number of dice">−</button>
+                                <input type="number" id="DiceInput" value="1" min="1" max="20">
+                                <button type="button" id="increaseDice" class="stepper-btn" aria-label="Increase number of dice">+</button>
+                            </div>
+                        </div>
 
-    <section id="history" aria-label="Roll history">
-        <button type="button" id="historyButton" class="button">
-            History
-        </button>
+                        <div class="control-group">
+                            <span class="control-label">Quick Select</span>
+                            <div class="presets" id="dicePresets" role="group" aria-label="Quick dice count">
+                                <button type="button" class="chip is-active" data-count="1">1</button>
+                                <button type="button" class="chip" data-count="2">2</button>
+                                <button type="button" class="chip" data-count="3">3</button>
+                                <button type="button" class="chip" data-count="5">5</button>
+                                <button type="button" class="chip" data-count="6">6</button>
+                            </div>
+                        </div>
+                    </div>
 
-        <div id="DiceHistory"></div>
-    </section>
+                    <div class="roll-actions">
+                        <button type="submit" id="rollButton" class="button primary-button">
+                            Roll Dice
+                        </button>
+                        <p class="shortcut-hint">Press <kbd>Space</kbd> or <kbd>Enter</kbd> to roll</p>
+                    </div>
+                </form>
+
+                <div id="DiceResult" class="result-banner" aria-live="polite">
+                    Choose your dice and click Roll to begin.
+                </div>
+                <div id="DiceImage" class="dice-tray"></div>
+            </main>
+
+            <section id="history" class="card history-card" aria-label="Roll history">
+                <div class="history-header">
+                    <h2>Roll History</h2>
+                    <button type="button" id="historyButton" class="button secondary-button">
+                        Show History
+                    </button>
+                </div>
+
+                <div id="DiceHistory" class="history-list"></div>
+            </section>
+        </div>
+    </div>
 
     <script src="index.js"></script>
 </body>
