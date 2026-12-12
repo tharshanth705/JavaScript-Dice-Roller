@@ -36,16 +36,16 @@ https://tharshanth705.github.io/JavaScript-Dice-Roller/
 Dice-Roller/
 │
 ├── index.html
-├── style.css
+├── styles.css
 ├── index.js
 │
 └── Dice_Images/
-    ├── dice1.svg
-    ├── dice2.svg
-    ├── dice3.svg
-    ├── dice4.svg
-    ├── dice5.svg
-    └── dice6.svg
+    ├── dice-1.svg
+    ├── dice-2.svg
+    ├── dice-3.svg
+    ├── dice-4.svg
+    ├── dice-5.svg
+    └── dice-6.svg
 ```
 
 ## 📚 What I Practiced
