@@ -9,6 +9,15 @@ const THEME_STORAGE_KEY = "dice-roller-theme";
 const HISTORY_STORAGE_KEY = "dice-roller-history";
 const SOUND_STORAGE_KEY = "dice-roller-sound";
 
+const D6_PIPS = {
+    1: [[50, 50]],
+    2: [[70, 30], [30, 70]],
+    3: [[70, 30], [50, 50], [30, 70]],
+    4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+    5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
+    6: [[30, 30], [70, 30], [30, 50], [70, 50], [30, 70], [70, 70]]
+};
+
 const POLY_SHAPES = {
     4: "M50 8 L92 84 L8 84 Z",
     8: "M50 6 L92 50 L50 94 L8 50 Z",
@@ -231,6 +240,47 @@ function formatNotation(count, sides, modifier) {
     return modifier > 0 ? `${base} + ${modifier}` : `${base} - ${Math.abs(modifier)}`;
 }
 
+function createD6PipsGroup(value) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const group = document.createElementNS(svgNS, "g");
+    group.setAttribute("class", "d6-pips");
+
+    const coords = D6_PIPS[value] || D6_PIPS[1];
+    coords.forEach(([cx, cy]) => {
+        const circle = document.createElementNS(svgNS, "circle");
+        circle.setAttribute("cx", String(cx));
+        circle.setAttribute("cy", String(cy));
+        circle.setAttribute("r", "8.2");
+        circle.setAttribute("fill", "#ffffff");
+        group.appendChild(circle);
+    });
+    return group;
+}
+
+function createD6Element(value) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "d6-die";
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+
+    const rect = document.createElementNS(svgNS, "rect");
+    rect.setAttribute("x", "6");
+    rect.setAttribute("y", "6");
+    rect.setAttribute("width", "88");
+    rect.setAttribute("height", "88");
+    rect.setAttribute("rx", "18");
+    rect.setAttribute("fill", "#111827");
+    rect.setAttribute("stroke", "#6366f1");
+    rect.setAttribute("stroke-width", "5");
+
+    svg.append(rect, createD6PipsGroup(value));
+    wrapper.appendChild(svg);
+    return wrapper;
+}
+
 function createPolyDieElement(value, sides) {
     const wrapper = document.createElement("div");
     wrapper.className = "poly-die";
@@ -262,10 +312,15 @@ function createPolyDieElement(value, sides) {
 
 function updateDieVisual(card, value, sides) {
     if (sides === 6) {
-        const img = card.querySelector("img");
-        if (img) {
-            img.src = `Dice_Images/dice-${value}.svg`;
-            img.alt = `d6 showing ${value}`;
+        const svg = card.querySelector(".d6-die svg");
+        if (svg) {
+            const oldPips = svg.querySelector(".d6-pips");
+            const nextPips = createD6PipsGroup(value);
+            if (oldPips) {
+                svg.replaceChild(nextPips, oldPips);
+            } else {
+                svg.appendChild(nextPips);
+            }
         }
     } else {
         const valSpan = card.querySelector(".poly-die-value");
@@ -299,10 +354,7 @@ function createDieCard(die, index, stateClass) {
     }
 
     if (die.sides === 6) {
-        const img = document.createElement("img");
-        img.src = `Dice_Images/dice-${die.value}.svg`;
-        img.alt = `d6 showing ${die.value}`;
-        card.appendChild(img);
+        card.appendChild(createD6Element(die.value));
     } else {
         card.appendChild(createPolyDieElement(die.value, die.sides));
     }
@@ -606,14 +658,6 @@ function clearHistory() {
     renderHistory();
 }
 
-function preloadDiceImages() {
-    for (let face = 1; face <= 6; face++) {
-        const img = new Image();
-        img.src = `Dice_Images/dice-${face}.svg`;
-    }
-}
-
-preloadDiceImages();
 applyTheme(getInitialTheme());
 applySoundUI();
 syncPresetChips(Number(diceInput.value));
