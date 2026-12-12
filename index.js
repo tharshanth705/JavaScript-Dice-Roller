@@ -7,6 +7,7 @@ const ROLL_FRAME_MS = 85;
 const MAX_HISTORY_ITEMS = 100;
 const THEME_STORAGE_KEY = "dice-roller-theme";
 const HISTORY_STORAGE_KEY = "dice-roller-history";
+const SOUND_STORAGE_KEY = "dice-roller-sound";
 
 const POLY_SHAPES = {
     4: "M50 8 L92 84 L8 84 Z",
@@ -23,6 +24,8 @@ let currentDice = [];
 let isRolling = false;
 let rollTimerId = null;
 let rollIntervalId = null;
+let soundEnabled = loadSoundPreference();
+let audioCtx = null;
 
 const rollForm = document.getElementById("rollForm");
 const diceInput = document.getElementById("DiceInput");
@@ -43,6 +46,82 @@ const clearHistoryButton = document.getElementById("clearHistoryButton");
 const themeToggle = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
 const themeLabel = document.getElementById("themeLabel");
+const soundToggle = document.getElementById("soundToggle");
+const soundIcon = document.getElementById("soundIcon");
+const soundLabel = document.getElementById("soundLabel");
+
+function loadSoundPreference() {
+    return localStorage.getItem(SOUND_STORAGE_KEY) !== "off";
+}
+
+function applySoundUI() {
+    soundIcon.textContent = soundEnabled ? "🔊" : "🔇";
+    soundLabel.textContent = soundEnabled ? "Sound" : "Muted";
+    soundToggle.setAttribute("aria-pressed", String(!soundEnabled));
+    soundToggle.setAttribute("aria-label", soundEnabled ? "Mute sound effects" : "Unmute sound effects");
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? "on" : "off");
+    applySoundUI();
+    if (soundEnabled) {
+        playTone(520, 0.06, "triangle", 0.08);
+    }
+}
+
+function getAudioContext() {
+    if (!soundEnabled) {
+        return null;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+        return null;
+    }
+    if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+}
+
+function playTone(frequency, durationSec, type = "triangle", volume = 0.07, delaySec = 0) {
+    try {
+        const ctx = getAudioContext();
+        if (!ctx) {
+            return;
+        }
+        const startTime = ctx.currentTime + delaySec;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(frequency, startTime);
+        gain.gain.setValueAtTime(volume, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + durationSec);
+    } catch {
+        // Ignore audio errors on restricted environments
+    }
+}
+
+function playRollTickSound() {
+    const pitch = 220 + Math.random() * 120;
+    playTone(pitch, 0.04, "square", 0.03);
+}
+
+function playSettleSound() {
+    playTone(392, 0.08, "triangle", 0.07, 0);
+    playTone(523.25, 0.12, "triangle", 0.08, 0.05);
+}
+
+function playLockSound(locked) {
+    playTone(locked ? 620 : 380, 0.05, "sine", 0.06);
+}
 
 function loadHistory() {
     try {
@@ -440,6 +519,7 @@ function rollDice(event) {
                 updateDieVisual(card, randomFace(selectedSides), selectedSides);
             }
         });
+        playRollTickSound();
     }, ROLL_FRAME_MS);
 
     rollTimerId = setTimeout(() => {
@@ -459,6 +539,7 @@ function rollDice(event) {
         renderRollSummary(values, selectedSides, modifier);
         renderDiceTray(currentDice, "is-settled");
         updateUnlockButton();
+        playSettleSound();
 
         history.push({
             values,
@@ -480,6 +561,7 @@ function toggleDieLock(index) {
         return;
     }
     currentDice[index].locked = !currentDice[index].locked;
+    playLockSound(currentDice[index].locked);
     renderDiceTray(currentDice, "");
     updateUnlockButton();
 }
@@ -524,13 +606,23 @@ function clearHistory() {
     renderHistory();
 }
 
+function preloadDiceImages() {
+    for (let face = 1; face <= 6; face++) {
+        const img = new Image();
+        img.src = `Dice_Images/dice-${face}.svg`;
+    }
+}
+
+preloadDiceImages();
 applyTheme(getInitialTheme());
+applySoundUI();
 syncPresetChips(Number(diceInput.value));
 syncDieTypeChips(selectedSides);
 renderHistory();
 updateUnlockButton();
 
 themeToggle.addEventListener("click", toggleTheme);
+soundToggle.addEventListener("click", toggleSound);
 
 decreaseDiceBtn.addEventListener("click", () => {
     const current = parseInt(diceInput.value, 10) || MIN_DICE;

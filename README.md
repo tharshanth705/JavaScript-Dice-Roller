@@ -1,43 +1,43 @@
 # 🎲 JavaScript Dice Roller
 
-A simple Dice Roller project built while learning **HTML, CSS, and JavaScript**.
+A customizable Dice Roller web app built with **HTML, CSS, and JavaScript**.
 
-This project was created as a practice exercise to improve my understanding of JavaScript fundamentals, DOM manipulation, functions, and working with user interactions.
-
-I plan to continue improving this project by adding more features and enhancing the user experience in the future.
+This project originally began as a practice exercise while learning JavaScript fundamentals, DOM manipulation, and basic Flexbox layouts. After some time, I revisited the project and used **Antigravity** to practice and upgrade the UI, accessibility, state management, and interactive features step by step.
 
 ## 📸 Preview
-![description](Screenshot.jpg)
+![Dice Roller Preview](Screenshot.jpg)
 
 ## 🌐 Live Demo
 Try the project here:
 https://tharshanth705.github.io/JavaScript-Dice-Roller/
 
-## 🚀 Current Features
+## 🚀 Features
 
-- 🎲 Roll multiple dice
-- 🔢 Select the number of dice to roll
-- 🎯 Generate random dice values (1-6)
-- 🖼️ Display matching dice images
-- ⏳ Rolling animation effect
-- 📜 View dice roll history
-- 📱 Responsive layout using CSS Flexbox
-- 🖱️ Interactive user input and button events
+- 🎲 **Multiple Dice & Quick Presets**: Roll 1–20 dice using the numeric input, `-` / `+` stepper buttons, or quick-count chips
+- 🔷 **Polyhedral Tabletop Dice & Modifiers**: Support for `d4`, `d6`, `d8`, `d10`, `d12`, `d20`, and `d100` with optional `-50` to `+50` modifiers
+- 🔒 **Hold / Lock Dice**: Click any rolled die to lock its value between rolls (or unlock all with one click)
+- ✨ **In-Place Rolling Animation**: Animated dice tumble with rapid face cycling and staggered landing
+- 📊 **Roll Summary & Stats**: Instant total, dice sum, average, low/high, and special callouts (matching rolls, Nat 20, Nat 1)
+- 📜 **Live Persistent History**: Auto-updating roll history saved in `localStorage` with session averages, Copy, and Clear actions
+- 🌗 **Light & Dark Theme**: Theme toggle persisted in `localStorage` with automatic system preference detection
+- 🔊 **Sound Effects**: Synthesized dice rattle, lock, and settle sounds via the Web Audio API with a Mute toggle
+- ⌨️ **Keyboard & Accessibility Support**: Press `Enter` or `Space` to roll, with semantic landmarks and `aria-live` announcements
 
 ## 🛠️ Technologies Used
 
 - HTML5
-- CSS3
-- JavaScript (ES6)
+- CSS3 (Custom Properties, Grid, Flexbox, Keyframe Animations)
+- Vanilla JavaScript (ES6+, Web Audio API, `localStorage`)
 
 ## 📂 Project Structure
 
 ```text
-Dice-Roller/
+JavaScript-Dice-Roller/
 │
 ├── index.html
 ├── styles.css
 ├── index.js
+├── README.md
 │
 └── Dice_Images/
     ├── dice-1.svg
@@ -48,47 +48,18 @@ Dice-Roller/
     └── dice-6.svg
 ```
 
-## 📚 What I Practiced
-
-Through this project, I practiced:
-
-- JavaScript functions
-- Variables and arrays
-- Loops
-- Random number generation
-- DOM manipulation
-- Event handling
-- CSS Flexbox
-- Responsive design
-- Array methods (`forEach`, `join`)
-- Template literals
-- Dynamic HTML generation
-
-## 🔮 Future Improvements
-
-Planned upgrades:
-- Add sound effects
-- Improve UI design
-- Add dark/light mode
-- Add more customization options
-
 ## ▶️ How to Run
 
 1. Clone this repository:
-git clone https://github.com/tharshanth705/JavaScript-Dice-Roller.git
-
-
+   ```bash
+   git clone https://github.com/tharshanth705/JavaScript-Dice-Roller.git
+   ```
 2. Open `index.html` in your browser.
 
-No installation required.
+No build step or installation required.
 
 ## 👨‍💻 Author
 
 **Tharshanth**
 
-GitHub:
-https://github.com/tharshanth705
-
----
-
-This project is part of my JavaScript learning journey and will be improved as I learn new concepts. 
+GitHub: https://github.com/tharshanth705
