@@ -59,15 +59,24 @@
                 <div id="DiceResult" class="result-banner" aria-live="polite">
                     Choose your dice and click Roll to begin.
                 </div>
+                <div id="rollSummary" class="summary-grid" hidden></div>
                 <div id="DiceImage" class="dice-tray"></div>
             </main>
 
             <section id="history" class="card history-card" aria-label="Roll history">
                 <div class="history-header">
-                    <h2>Roll History</h2>
-                    <button type="button" id="historyButton" class="button secondary-button">
-                        Show History
-                    </button>
+                    <div>
+                        <h2>Roll History</h2>
+                        <p id="sessionStats" class="session-stats">0 rolls recorded</p>
+                    </div>
+                    <div class="history-actions">
+                        <button type="button" id="copyHistoryButton" class="button secondary-button" disabled>
+                            Copy
+                        </button>
+                        <button type="button" id="clearHistoryButton" class="button secondary-button danger-button" disabled>
+                            Clear
+                        </button>
+                    </div>
                 </div>
 
                 <div id="DiceHistory" class="history-list"></div>

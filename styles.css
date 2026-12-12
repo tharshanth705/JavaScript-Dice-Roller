@@ -387,15 +387,69 @@ select:focus-visible {
 
 .history-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 14px;
+    flex-wrap: wrap;
 }
 
 .history-header h2 {
     margin: 0;
     font-size: 1.15rem;
+}
+
+.session-stats {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.history-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.danger-button:hover:not(:disabled) {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.summary-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.stat-pill {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    display: block;
+    margin-top: 2px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.stat-pill.is-highlight {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
 }
 
 .history-list {
@@ -411,8 +465,29 @@ select:focus-visible {
     border-radius: 12px;
     background-color: var(--surface-muted);
     border: 1px solid var(--border);
-    font-weight: 600;
-    font-size: 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.history-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.history-item-values {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text);
+}
+
+.history-total-badge {
+    font-weight: 700;
+    color: var(--accent);
 }
 
 .empty-state {
